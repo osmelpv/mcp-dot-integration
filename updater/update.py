@@ -23,10 +23,11 @@ def require(ok, message):
         raise ValueError(message)
 
 def version(value):
-    m = re.fullmatch(r"(0|[1-9]\d{0,6})\.(0|[1-9]\d{0,6})\.(0|[1-9]\d{0,6})(?:rc(\d{1,7}))?(?:\.post(\d{1,7}))?", value, re.ASCII)
+    m = re.fullmatch(r"(0|[1-9]\d{0,6})\.(0|[1-9]\d{0,6})\.(0|[1-9]\d{0,6})(?:(b|rc)(\d{1,7}))?(?:\.post(\d{1,7}))?", value, re.ASCII)
     require(m, "unsupported version")
-    major, minor, patch, rc, post = m.groups()
-    return (int(major), int(minor), int(patch), rc is None, int(rc or 0), int(post or -1))
+    major, minor, patch, stage, serial, post = m.groups()
+    return (int(major), int(minor), int(patch), stage is None, stage == "rc",
+            int(serial or 0), int(post or -1))
 
 def unique(pairs):
     require(len(dict(pairs)) == len(pairs), "duplicate JSON key")
@@ -106,8 +107,33 @@ def stage(root, feed, data):
     install(dest/"venv")
     require(probe(dest/"venv")==data["version"], "unexpected installed version")
     install("--supervisor-runtime",dest/"supervisor")
-    (dest/"skills").mkdir()
-    install("--skill","install",dest/"skills")
+    if not re.fullmatch(r"0\.\d+\.\d+b[1-9]\d*", data["version"], re.ASCII):
+        (dest/"skills").mkdir()
+        install("--skill","install",dest/"skills")
+        return dest
+    # Stage only under the new release. The host's registered skills and
+    # any running supervisor have a separate, explicit handoff.
+    skills = dest/"skills"
+    skills.mkdir(mode=0o700)
+    install("--skill","install-pair",skills)
+    names = {PRODUCT, "mcp-dot-manager"}
+    require(not skills.is_symlink() and {p.name for p in skills.iterdir()} == names,
+            "incomplete skill pair")
+    for name in names:
+        folder = skills/name
+        require(folder.is_dir() and not folder.is_symlink(), "incomplete skill pair")
+        marker = folder/".mcp-dot-feedback-owned.json"
+        require(marker.is_file() and not marker.is_symlink(), "incomplete skill pair")
+        record = read(marker.read_bytes())
+        require(isinstance(record, dict) and record.get("name") == name
+                and record.get("format") == 2, "incomplete skill pair")
+        # The paired installer verifies the complete source and both inventories.
+        for relative in (("SKILL.md", "resources/operator.py", "resources/update.py")
+                         if name == PRODUCT else ("SKILL.md",)):
+            asset = folder/relative
+            require(asset.is_file() and not asset.is_symlink()
+                    and asset.read_bytes() == (src/"skills"/name/relative).read_bytes(),
+                    "incomplete skill pair")
     return dest
 
 def select(root, candidate, wanted, *, rollback=False):
@@ -173,8 +199,31 @@ def run(root, args):
             return dict(status="incomplete",retry_original_init=journal.exists())
         return dict(status="unconfigured")
     settings=read(cfg.read_bytes())
+    require(isinstance(settings,dict) and set(settings)=={"feed","preview"}
+            and type(settings["preview"]) is bool, "invalid settings")
     require(current.is_symlink() and current.resolve(strict=True).parent==root,"invalid selector")
-    installed=probe(current/"venv")
+    if journal.exists() or journal.is_symlink():
+        # Reconcile only the last cleanup step after both commits. Never
+        # reselect, replace settings, or fetch a feed from an uncertain state.
+        require(args.action=="check" and journal.is_file() and not journal.is_symlink()
+                and not cfg.is_symlink(), "review incomplete initialization")
+        folder=current.readlink()
+        original=current/"venv"
+        require(re.fullmatch(r"release-[a-z0-9_]+",str(folder)) and original.is_symlink(),
+                "changed initial selector")
+        prior=original.resolve(strict=True)
+        require(original.readlink()==prior and not prior.is_relative_to(root),
+                "changed initial environment")
+        intent=read(journal.read_bytes())
+        require(isinstance(intent,dict) and intent.get("preview") is settings["preview"]
+                and intent==dict(settings,folder=str(folder),venv=str(prior),
+                                 version=intent.get("version")),
+                "inconsistent initialization")
+        installed=probe(prior)
+        require(installed==intent["version"],"initial version changed")
+        journal.unlink()
+    else:
+        installed=probe(current/"venv")
     if args.action=="rollback":
         require((current/"previous.json").is_file(),"no previous release")
         previous=read((current/"previous.json").read_bytes())
@@ -184,8 +233,17 @@ def run(root, args):
         select(root,root/previous["folder"],args.confirm,rollback=True)
         return dict(status="rolled_back",installed=args.confirm)
     feed=settings["feed"]
+    commit=getattr(args,"github_commit",None)
+    if commit is not None:
+        require(settings.get("preview") is True and re.fullmatch("[0-9a-f]{40}",commit),
+                "preview and full GitHub commit required")
+        feed=("https://raw.githubusercontent.com/osmelpv/mcp-dot-integration/"
+              +commit+"/channels/preview/latest.json")
     data=release(feed)
     target=data["version"]
+    if commit is not None:
+        require(re.fullmatch(r"0\.\d+\.\d+b[1-9]\d*",target,re.ASCII),
+                "GitHub preview requires a 0.x beta")
     if version(target)<=version(installed) or (not settings["preview"] and not version(target)[3]):
         require(args.action=="check","not eligible")
         return dict(status="current",installed=installed)
@@ -222,9 +280,13 @@ def main():
     init.add_argument("--venv",required=True,type=Path)
     init.add_argument("--feed",required=True)
     init.add_argument("--preview",action="store_true")
-    actions.add_parser("check").add_argument("--force",action="store_true")
+    check=actions.add_parser("check")
+    check.add_argument("--force",action="store_true")
+    check.add_argument("--github-commit")
     for name in ("later","skip","apply","rollback"):
         sub=actions.add_parser(name)
+        if name!="rollback":
+            sub.add_argument("--github-commit")
         sub.add_argument("--confirm",required=True)
         if name!="rollback":
             sub.add_argument("--sha256",required=True)
