@@ -1,6 +1,6 @@
 {
   "product": "mcp-dot-feedback",
-  "version": "0.9.0b3",
-  "sha256": "fc10c75a4861250a46e014bc385d023489dd013319819a03a59a578c6c18e8cb",
-  "summary": "Reconexión explícita de un retorno vencido sin actividad, tras actualizar. Verifica el mismo hilo y el ejecutable firmado. Conserva el diario anterior."
+  "version": "0.9.0b4",
+  "sha256": "69d0aa0053354e7698c59bf134df4266fa2f732fbda204f435418c8efa1cf975",
+  "summary": "Reconexión tras update. Reconoce el aviso repetido de cola vacía solo si coinciden la huella, el registro y la fecha. Mantiene los bloqueos ante trabajos o retornos inciertos."
 }
