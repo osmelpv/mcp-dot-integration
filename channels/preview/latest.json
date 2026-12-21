@@ -1,6 +1,6 @@
 {
   "product": "mcp-dot-feedback",
-  "version": "0.9.0b1",
-  "sha256": "ac6169fdd2c40118000af5aa5e022422d2769dc67af6294011f62ebbec051cc3",
-  "summary": "Beta 0.x. Verificación de Gentle Shell y catálogo, recuperación del alta interrumpida y actualización de las dos skills. Pruebas con datos sintéticos."
+  "version": "0.9.0b2",
+  "sha256": "41d3a36f21387b168246c979b7e86472cb3e80fdbd40bd72be1f180d3ddfb05f",
+  "summary": "Admite perfiles de Gentle Shell con directorios 0755 o 0750 y archivos sensibles privados. Verifica metadatos sin cambiar permisos. No modifica la cola ni renueva el retorno."
 }
