@@ -1,0 +1,6 @@
+{
+  "product": "mcp-dot-feedback",
+  "version": "0.9.0b1",
+  "sha256": "ac6169fdd2c40118000af5aa5e022422d2769dc67af6294011f62ebbec051cc3",
+  "summary": "Beta 0.x. Verificación de Gentle Shell y catálogo, recuperación del alta interrumpida y actualización de las dos skills. Pruebas con datos sintéticos."
+}
