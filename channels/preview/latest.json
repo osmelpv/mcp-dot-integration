@@ -1,6 +1,6 @@
 {
   "product": "mcp-dot-feedback",
-  "version": "0.9.0b2",
-  "sha256": "41d3a36f21387b168246c979b7e86472cb3e80fdbd40bd72be1f180d3ddfb05f",
-  "summary": "Admite perfiles de Gentle Shell con directorios 0755 o 0750 y archivos sensibles privados. Verifica metadatos sin cambiar permisos. No modifica la cola ni renueva el retorno."
+  "version": "0.9.0b3",
+  "sha256": "fc10c75a4861250a46e014bc385d023489dd013319819a03a59a578c6c18e8cb",
+  "summary": "Reconexión explícita de un retorno vencido sin actividad, tras actualizar. Verifica el mismo hilo y el ejecutable firmado. Conserva el diario anterior."
 }
