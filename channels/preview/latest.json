@@ -1,6 +1,6 @@
 {
   "product": "mcp-dot-feedback",
-  "version": "0.9.0b4",
-  "sha256": "69d0aa0053354e7698c59bf134df4266fa2f732fbda204f435418c8efa1cf975",
-  "summary": "Reconexión tras update. Reconoce el aviso repetido de cola vacía solo si coinciden la huella, el registro y la fecha. Mantiene los bloqueos ante trabajos o retornos inciertos."
+  "version": "0.9.0b5",
+  "sha256": "a29af149f18eb7c166eb657bf21543ca2dd204bea845b672333a99767e385e4f",
+  "summary": "Vinculación persistente tras la primera entrega verificada con permisos temporales por tarea."
 }
