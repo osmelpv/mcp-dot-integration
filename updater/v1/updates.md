@@ -103,3 +103,9 @@ status as the enrolled operator and check supervisor_profile alongside status.
 A running_matching result checks the live lock and recorded profile, not agent
 availability, heartbeat freshness or delivery. Keep the prior release and its
 journal intact until the handoff is verified. Never replay a task to check it.
+
+## Codex startup and recovery · candidate 4
+
+At first project use, before handing off a task, and on a return alert, use the original operator thread and the active verified installation. Run python3 -ISB project_link.py prepare --project "$PROJECT" from its mcp-dot-feedback folder. Compare signed Store identity, current supervisor and canonical project before dispatch. If maintenance authority already covers a signed Store upgrade, append --repair-codex on prepare. Never replace the operator or silently change a session. An unauthorized or ambiguous mismatch blocks submission. Dispatch and enroll also recheck the binding and recent return cycles. A warming supervisor needs two completed cycles before readiness. A check must never replay an existing request.
+
+Only a settled managed link with matching runtime, expired first grant, absent old binary and strictly newer signed Store installation is eligible for unattended repair. The helper checks Windows and WSL digests, stops the exact supervisor, retains a private copy next to the state directory, applies a verified plan and checks the replacement. A partial commit requires inspection under guides/return-maintenance.md before recovery. A successful prepare establishes readiness only. Confirm actual notice delivery on the next approved job.

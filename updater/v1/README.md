@@ -44,3 +44,9 @@ Use the helper from this exact revision. The beta 6 linked path now accepts mult
 ## Candidate 3
 
 A linked upgrade can now verify an earlier accepted receipt after additional completed local turns or a model selection in the same session. The saved file prefix must match exactly. A broken chain, unfinished turn or unverified live session blocks the handoff. Fresh tasks still require their own complete evidence. Follow the candidate 2 upgrade steps with this revision and its checksum.
+
+## Candidate 4
+
+The outer release tag and candidate.json identify RC4. The CLI version stays 1.0.0. Only for the exact RC3 package use the RC4 helper with check --force --rc4 and apply --rc4 --idle --confirm 1.0.0 --sha256 DIGEST --project PROJECT. Roll back this same-version upgrade with rollback --from-rc4 --idle --confirm 1.0.0 --project PROJECT. Use the regular route for beta 6.
+
+Run project_link.py prepare --project PROJECT from the active package before delegation. With previous maintenance authorization append --repair-codex to reconcile an obsolete Store path on an idle linked installation. The original operator, verified newer executable, backup, intact receipts and matching live session are required. Unresolved work or return failures block new dispatches. See [the update guide](updates.md). No synthetic wake is generated.

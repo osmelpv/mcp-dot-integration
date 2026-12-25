@@ -181,6 +181,17 @@ def select(root, candidate, wanted, *, rollback=False, project=None):
             active.unlink()
         raise
 
+RC3 = "36250793dd1dfa31dc20e545943b4511ed29a7d70af05db495261141c9f743f0"
+
+def rc3(folder):
+    manifest=folder/PRODUCT/"SHA256SUMS"
+    return manifest.is_file() and not manifest.is_symlink() and hashlib.sha256(manifest.read_bytes()).hexdigest()==RC3
+
+def rc4(folder):
+    marker=folder/PRODUCT/"candidate.json"
+    return marker.is_file() and not marker.is_symlink() and read(marker.read_bytes())==dict(
+        version="1.0.0",revision=4,previous_manifest=RC3)
+
 def run(root, args):
     cfg=root/"settings.json"
     current=root/"current"
@@ -263,7 +274,10 @@ def run(root, args):
         require((current/"previous.json").is_file(),"no previous release")
         previous=read((current/"previous.json").read_bytes())
         require(args.confirm==previous["version"] and
-                version(args.confirm, local=True)<version(installed, local=True),
+                (version(args.confirm, local=True)<version(installed, local=True) or
+                 (args.confirm==installed=="1.0.0" and getattr(args,"from_rc4",False)
+                  and rc4(current) and Path(previous["folder"]).name==previous["folder"]
+                  and rc3(root/previous["folder"]))),
                 "confirm previous version")
         (root/"offer.json").unlink(missing_ok=True)
         select(root,root/previous["folder"],args.confirm,rollback=True,project=getattr(args,"project",None))
@@ -271,7 +285,10 @@ def run(root, args):
     feed=settings["feed"]
     data=release(feed,stable=stable)
     target=data["version"]
-    if version(target,stable=stable)<=version(installed, local=True):
+    revision=getattr(args,"rc4",False)
+    if revision:
+        require(stable and installed==target=="1.0.0" and rc3(current),"RC3 installation required")
+    if not revision and version(target,stable=stable)<=version(installed, local=True):
         require(args.action=="check","not eligible")
         return dict(status="current",installed=installed,scope="cli",
                     supervisor_state="present_unverified" if managed(current)
@@ -280,6 +297,8 @@ def run(root, args):
     decision=root/"decision.json"
     offer=root/"offer.json"
     expected=dict(installed=installed, release=data, feed=feed)
+    if revision:
+        expected["revision"]=4
     if args.action=="check":
         if decision.exists() and not args.force:
             saved=read(decision.read_bytes())
@@ -296,6 +315,8 @@ def run(root, args):
     require(args.action=="apply" and args.idle,"confirm idle installation")
     candidate=stage(root,feed,data,stable=stable)
     require(release(feed,stable=stable)==data and probe(current/"venv")==installed,"release changed; ask again")
+    if revision:
+        require(rc3(current) and rc4(candidate),"candidate lineage mismatch")
     linked=select(root,candidate,target,project=getattr(args,"project",None))
     if linked:
         return dict(status="updated",installed=target,previous=installed,active=str(current),
@@ -314,9 +335,15 @@ def main():
     init.add_argument("--feed",required=True)
     init.add_argument("--stable",action="store_true")
     init.add_argument("--preview",action="store_true")
-    actions.add_parser("check").add_argument("--force",action="store_true")
+    check=actions.add_parser("check")
+    check.add_argument("--rc4",action="store_true")
+    check.add_argument("--force",action="store_true")
     for name in ("later","skip","apply","rollback","switch-stable"):
         sub=actions.add_parser(name)
+        if name=="rollback":
+            sub.add_argument("--from-rc4",action="store_true")
+        elif name!="switch-stable":
+            sub.add_argument("--rc4",action="store_true")
         sub.add_argument("--confirm",required=True)
         if name!="rollback":
             sub.add_argument("--sha256",required=True)
