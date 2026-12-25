@@ -183,6 +183,8 @@ def select(root, candidate, wanted, *, rollback=False, project=None):
 
 RC3 = "36250793dd1dfa31dc20e545943b4511ed29a7d70af05db495261141c9f743f0"
 
+RC4="931272f4abc0bcd64f6bc9d7c247fd1c7a276e82a671c4123748f016be5b1ef8"
+
 def rc3(folder):
     manifest=folder/PRODUCT/"SHA256SUMS"
     return manifest.is_file() and not manifest.is_symlink() and hashlib.sha256(manifest.read_bytes()).hexdigest()==RC3
@@ -191,6 +193,15 @@ def rc4(folder):
     marker=folder/PRODUCT/"candidate.json"
     return marker.is_file() and not marker.is_symlink() and read(marker.read_bytes())==dict(
         version="1.0.0",revision=4,previous_manifest=RC3)
+
+def prior4(folder):
+    manifest=folder/PRODUCT/"SHA256SUMS"
+    return rc4(folder) and manifest.is_file() and not manifest.is_symlink() and hashlib.sha256(manifest.read_bytes()).hexdigest()==RC4
+
+def rc5(folder):
+    marker=folder/PRODUCT/"candidate.json"
+    return marker.is_file() and not marker.is_symlink() and read(marker.read_bytes())==dict(
+        version="1.0.0",revision=5,previous_manifest=RC4)
 
 def run(root, args):
     cfg=root/"settings.json"
@@ -275,9 +286,9 @@ def run(root, args):
         previous=read((current/"previous.json").read_bytes())
         require(args.confirm==previous["version"] and
                 (version(args.confirm, local=True)<version(installed, local=True) or
-                 (args.confirm==installed=="1.0.0" and getattr(args,"from_rc4",False)
-                  and rc4(current) and Path(previous["folder"]).name==previous["folder"]
-                  and rc3(root/previous["folder"]))),
+                 (args.confirm==installed=="1.0.0" and getattr(args,"from_rc5",False)
+                  and rc5(current) and Path(previous["folder"]).name==previous["folder"]
+                  and prior4(root/previous["folder"]))),
                 "confirm previous version")
         (root/"offer.json").unlink(missing_ok=True)
         select(root,root/previous["folder"],args.confirm,rollback=True,project=getattr(args,"project",None))
@@ -285,9 +296,9 @@ def run(root, args):
     feed=settings["feed"]
     data=release(feed,stable=stable)
     target=data["version"]
-    revision=getattr(args,"rc4",False)
+    revision=getattr(args,"rc5",False)
     if revision:
-        require(stable and installed==target=="1.0.0" and rc3(current),"RC3 installation required")
+        require(stable and installed==target=="1.0.0" and prior4(current),"RC4 installation required")
     if not revision and version(target,stable=stable)<=version(installed, local=True):
         require(args.action=="check","not eligible")
         return dict(status="current",installed=installed,scope="cli",
@@ -298,7 +309,7 @@ def run(root, args):
     offer=root/"offer.json"
     expected=dict(installed=installed, release=data, feed=feed)
     if revision:
-        expected["revision"]=4
+        expected["revision"]=5
     if args.action=="check":
         if decision.exists() and not args.force:
             saved=read(decision.read_bytes())
@@ -316,7 +327,7 @@ def run(root, args):
     candidate=stage(root,feed,data,stable=stable)
     require(release(feed,stable=stable)==data and probe(current/"venv")==installed,"release changed; ask again")
     if revision:
-        require(rc3(current) and rc4(candidate),"candidate lineage mismatch")
+        require(prior4(current) and rc5(candidate),"candidate lineage mismatch")
     linked=select(root,candidate,target,project=getattr(args,"project",None))
     if linked:
         return dict(status="updated",installed=target,previous=installed,active=str(current),
@@ -336,14 +347,14 @@ def main():
     init.add_argument("--stable",action="store_true")
     init.add_argument("--preview",action="store_true")
     check=actions.add_parser("check")
-    check.add_argument("--rc4",action="store_true")
+    check.add_argument("--rc5",action="store_true")
     check.add_argument("--force",action="store_true")
     for name in ("later","skip","apply","rollback","switch-stable"):
         sub=actions.add_parser(name)
         if name=="rollback":
-            sub.add_argument("--from-rc4",action="store_true")
+            sub.add_argument("--from-rc5",action="store_true")
         elif name!="switch-stable":
-            sub.add_argument("--rc4",action="store_true")
+            sub.add_argument("--rc5",action="store_true")
         sub.add_argument("--confirm",required=True)
         if name!="rollback":
             sub.add_argument("--sha256",required=True)

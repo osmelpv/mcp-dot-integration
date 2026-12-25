@@ -104,7 +104,7 @@ A running_matching result checks the live lock and recorded profile, not agent
 availability, heartbeat freshness or delivery. Keep the prior release and its
 journal intact until the handoff is verified. Never replay a task to check it.
 
-## Codex startup and recovery · candidate 4
+## Codex startup and recovery · candidate 5
 
 At first project use, before handing off a task, and on a return alert, use the original operator thread and the active verified installation. Run python3 -ISB project_link.py prepare --project "$PROJECT" from its mcp-dot-feedback folder. Compare signed Store identity, current supervisor and canonical project before dispatch. If maintenance authority already covers a signed Store upgrade, append --repair-codex on prepare. Never replace the operator or silently change a session. An unauthorized or ambiguous mismatch blocks submission. Dispatch and enroll also recheck the binding and recent return cycles. A warming supervisor needs two completed cycles before readiness. A check must never replay an existing request.
 

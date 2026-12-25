@@ -50,3 +50,9 @@ A linked upgrade can now verify an earlier accepted receipt after additional com
 The outer release tag and candidate.json identify RC4. The CLI version stays 1.0.0. Only for the exact RC3 package use the RC4 helper with check --force --rc4 and apply --rc4 --idle --confirm 1.0.0 --sha256 DIGEST --project PROJECT. Roll back this same-version upgrade with rollback --from-rc4 --idle --confirm 1.0.0 --project PROJECT. Use the regular route for beta 6.
 
 Run project_link.py prepare --project PROJECT from the active package before delegation. With previous maintenance authorization append --repair-codex to reconcile an obsolete Store path on an idle linked installation. The original operator, verified newer executable, backup, intact receipts and matching live session are required. Unresolved work or return failures block new dispatches. See [the update guide](updates.md). No synthetic wake is generated.
+
+## Candidate 5
+
+The live terminal check now operates on an in-memory read-only snapshot. It releases the SQLite reader before inspecting the terminal and rejects changes to jobs, receipts or database identity during observation. Routine supervisor counters can advance.
+
+Use this revision's updater/v1/update.py for the exact RC4 installation. Run check --force --rc5 and apply --rc5 --idle --confirm 1.0.0 --sha256 DIGEST --project PROJECT. Use rollback --from-rc5 --idle --confirm 1.0.0 --project PROJECT to return to RC4. The CLI stays at 1.0.0. See candidate.json for the revision. Earlier same-version candidates require the matching intermediate helpers from their own tags.
