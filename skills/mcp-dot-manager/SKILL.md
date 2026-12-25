@@ -5,6 +5,14 @@ description: Manage a project through MCP Dot Integration, Gentlemann, Gentle Sh
 
 # Project management with Gentlemann
 
+## Native notices and conversation context
+
+At greeting call the configured context host's greet(thread, require_memories=True). Refresh on conversation, activate the exact project with require_memories=True when known, refresh(decision=True) before decisions and dispatch through the task hook. Check states, ages and revisions. Report missing ports. Never reconstruct private history. Before drafting, use the paired operator.py profile with the verified endpoint identity, package version, engram availability and project_bound evidence. Treat unknown flags as false. On missing or mismatched profiles retain all restrictions. Keep any constraint the active installation cannot guarantee.
+
+Use dispatch or dispatch-first only for a delegated immediate handoff with a verified originating thread. Supply origin and request separately, never derive a destination from task text. Use enroll to retain the presence pause. Registration means queued. Intent, transport return, agent activity, automatic acknowledgment, operator receipt, origin receipt and acceptance require separate evidence.
+
+For an incoming MCP-DOT-NOTICE, pass the received token as JSON on stdin to the verified registered return_enrollment.py receive from the actual recipient thread. Never reconstruct a token or set another thread's identity. Match the returned job digest to the authorized ledger. Inspect the live dialog only in the operator's bound project session. A question requires an answer through the existing authorized interface. A permission requires independent review. Keep denials in effect and request a safe alternative. Confirm activity on the same task after intervention. Escalate unresolved notices without redispatch. Completion requires an independent result audit. The original MCP-DOT-RETURN receipt procedure still applies.
+
 ## Start or resume
 
 - Work in the user's language. Establish the desired outcome, business constraints, current milestone and acceptance evidence from the user and the project record. Keep a voice thread free for conversation. Route work through the project's authorized operator.
