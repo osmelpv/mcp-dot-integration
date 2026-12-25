@@ -40,3 +40,7 @@ sh install.sh "$lab/venv"
 ## Candidate 2
 
 Use the helper from this exact revision. The beta 6 linked path now accepts multiple completed tasks. It validates the original operator, signed executable, runtime inventory, private journal and project. Include --project with the canonical project directory on apply and rollback. See [the update guide](updates.md). Do not remove the earlier instance. It owns the live queue and dialog directory. The candidate cannot move the agent to a different session.
+
+## Candidate 3
+
+A linked upgrade can now verify an earlier accepted receipt after additional completed local turns or a model selection in the same session. The saved file prefix must match exactly. A broken chain, unfinished turn or unverified live session blocks the handoff. Fresh tasks still require their own complete evidence. Follow the candidate 2 upgrade steps with this revision and its checksum.
