@@ -36,3 +36,7 @@ sh install.sh "$lab/venv"
 3. Use one approved synthetic task through the registered operator. Require a question, a routine permission if policy triggers it and a predictable result. Never weaken policy or authorize based on a notification.
 4. Measure each receipt separately. Record a delay when a recipient is already busy. Check one attempt, one resumed job and the final result independently. Treat a missing permission prompt as untested.
 5. Preserve unresolved evidence. Do not resend a job or migrate its grants. Promote the exact bytes only after acceptance.
+
+## Candidate 2
+
+Use the helper from this exact revision. The beta 6 linked path now accepts multiple completed tasks. It validates the original operator, signed executable, runtime inventory, private journal and project. Include --project with the canonical project directory on apply and rollback. See [the update guide](updates.md). Do not remove the earlier instance. It owns the live queue and dialog directory. The candidate cannot move the agent to a different session.

@@ -1,5 +1,13 @@
 # Managed updates for MCP Dot Feedback 1.0.0
 
+## Updating a linked installation
+
+From the enrolled operator use the independently verified RC2 helper. Keep the preceding release and its private supervisor directory. Add --project with the original absolute directory to apply and rollback. Only update a settled, linked instance with every receipt confirmed. A changed Store executable must first pass the signed maintenance procedure. Confirm the supervisor is healthy before applying. Use a private offline backup.
+
+The helper verifies the installed operator, accepted history and immutable runtime. It stages the next supervisor alongside the old one at the original instance, preserves its sole queue and replaces the CLI selector. It waits for the new supervisor and verifies the live session against the recorded proof. Failure triggers a cooperative stop and restoration of the previous selector and supervisor. If the process is killed or the lock cannot be verified, inspect the actual selector, process and state before taking any further action.
+
+The release's supervisor-origin.json references the earlier physical instance by managed release name and journal identity. Keep that directory. Run project_link.py probe --project from the active release to recheck the selected session. A successful probe does not send any messages. A different pane requires a separate binding. Host skill registration remains a separate procedure.
+
 ## Reconnect an unused expired registration after updating
 
 Run only from the original operator thread on WSL, just before first use.

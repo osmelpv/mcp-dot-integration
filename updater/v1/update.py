@@ -141,7 +141,12 @@ def stage(root, feed, data, *, stable=False):
                     "incomplete skill pair")
     return dest
 
-def select(root, candidate, wanted, *, rollback=False):
+def managed(path):
+    return (os.path.lexists(path/"supervisor-origin.json") or
+            os.path.lexists(path/"supervisor/supervisor-local"))
+
+
+def select(root, candidate, wanted, *, rollback=False, project=None):
     active = root/"current"
     require(active.is_symlink() or not active.exists(), "unmanaged target")
     prior=active.resolve(strict=True) if active.is_symlink() else None
@@ -155,6 +160,17 @@ def select(root, candidate, wanted, *, rollback=False):
             os.replace(link, active)
     if prior and not rollback:
         store(candidate/"previous.json",dict(folder=prior.name,version=probe(prior/"venv")))
+    if prior and managed(prior):
+        require(project is not None,"linked installation requires --project")
+        import runpy
+        source=prior if rollback else candidate
+        module=runpy.run_path(str(source/"mcp-dot-feedback/update_link.py"))
+        def activate(folder):
+            switch(folder)
+            require(probe(active/"venv")==probe(folder/"venv"),"activation failed")
+        module["handoff"](prior,candidate,project,activate,rollback)
+        return True
+    require(not managed(candidate),"refusing to adopt an unrelated supervisor")
     switch(candidate)
     try:
         require(probe(active/"venv")==wanted,"activation failed")
@@ -250,7 +266,7 @@ def run(root, args):
                 version(args.confirm, local=True)<version(installed, local=True),
                 "confirm previous version")
         (root/"offer.json").unlink(missing_ok=True)
-        select(root,root/previous["folder"],args.confirm,rollback=True)
+        select(root,root/previous["folder"],args.confirm,rollback=True,project=getattr(args,"project",None))
         return dict(status="rolled_back",installed=args.confirm)
     feed=settings["feed"]
     data=release(feed,stable=stable)
@@ -258,8 +274,7 @@ def run(root, args):
     if version(target,stable=stable)<=version(installed, local=True):
         require(args.action=="check","not eligible")
         return dict(status="current",installed=installed,scope="cli",
-                    supervisor_state="present_unverified" if
-                    (current/"supervisor/supervisor-local/windows-return.json").is_file()
+                    supervisor_state="present_unverified" if managed(current)
                     else "registration_not_found", readiness="not_checked")
     pin=data["sha256"]
     decision=root/"decision.json"
@@ -281,7 +296,11 @@ def run(root, args):
     require(args.action=="apply" and args.idle,"confirm idle installation")
     candidate=stage(root,feed,data,stable=stable)
     require(release(feed,stable=stable)==data and probe(current/"venv")==installed,"release changed; ask again")
-    select(root,candidate,target)
+    linked=select(root,candidate,target,project=getattr(args,"project",None))
+    if linked:
+        return dict(status="updated",installed=target,previous=installed,active=str(current),
+                    restart_required=False,supervisor="running_matching",skills="staged",
+                    registration="linked",delivery="not_tested")
     return dict(status="updated",installed=target,previous=installed,active=str(current),
                 restart_required=True,supervisor_and_skill="staged only")
 
@@ -301,6 +320,8 @@ def main():
         sub.add_argument("--confirm",required=True)
         if name!="rollback":
             sub.add_argument("--sha256",required=True)
+        if name in ("apply","rollback"):
+            sub.add_argument("--project",type=Path)
         if name=="switch-stable":
             sub.add_argument("--feed",required=True)
         if name in ("apply","rollback","switch-stable"):
