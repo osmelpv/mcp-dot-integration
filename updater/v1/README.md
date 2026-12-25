@@ -12,3 +12,27 @@ python3 -IB updater/v1/check_updates.py channels/preview/mcp-dot-feedback-0.9.0b
 The test installs in temporary private directories. A selector change stages the supervisor and paired skills. Keep the previous instance until the operator verifies handoff. Never transfer credentials or pending grants. A host that cannot supply native context, separate Engram sources and a verified operator must report incomplete coverage. A provider with an empty model catalog cannot pass the readiness gate.
 
 Promotion requires a fresh live task with one dispatch, scoped context, a routed dialog, independent review, same-task continuation and confirmed receipt. An offline fixture or successful installation alone cannot satisfy this gate.
+
+## Combined offline regression
+
+After digest verification run the following from the repository root. Keep the private temporary directory outside your project. No real prompt, credential, authorization or client process is involved.
+
+```sh
+set -eu
+umask 077
+repo=$PWD
+lab=$(mktemp -d)
+tar -xzf channels/stable/mcp-dot-feedback-1.0.0.tar.gz -C "$lab"
+cd "$lab/mcp-dot-feedback"
+sha256sum -c --quiet SHA256SUMS
+sh install.sh "$lab/venv"
+"$lab/venv/bin/python" -IB "$repo/updater/v1/acceptance.py"
+```
+
+## Live checklist
+
+1. Check the pinned runtime, fresh PI session, available model and provider response independently. An empty catalog stops the run. A model listed in the catalog can still lack access.
+2. Check the active memory tools and project binding from inside the agent. Record only state and scope. Confirm native input and PC context at greeting, then all three sources on activation, dispatch, review and continuation.
+3. Use one approved synthetic task through the registered operator. Require a question, a routine permission if policy triggers it and a predictable result. Never weaken policy or authorize based on a notification.
+4. Measure each receipt separately. Record a delay when a recipient is already busy. Check one attempt, one resumed job and the final result independently. Treat a missing permission prompt as untested.
+5. Preserve unresolved evidence. Do not resend a job or migrate its grants. Promote the exact bytes only after acceptance.

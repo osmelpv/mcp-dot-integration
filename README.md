@@ -1,6 +1,8 @@
 # MCP Dot Integration
 
-Development repository for the integration between Codex and Gentle Shell. The Python distribution is named `mcp-dot-feedback`. This project is in preview. No stable 1.0 release is available.
+Development repository for the integration between Codex and Gentle Shell. The Python distribution is named `mcp-dot-feedback`. This branch stages the 1.0.0 payload for acceptance. It is a release candidate. The default preview feed is unchanged and there is no stable catalog on this branch.
+
+[Verification, migration and live acceptance](updater/v1/README.md) · [Candidate checksum](channels/stable/mcp-dot-feedback-1.0.0.tar.gz.sha256)
 
 ## Release process
 
