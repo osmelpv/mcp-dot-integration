@@ -1,0 +1,51 @@
+name: "Reportar un problema"
+description: "Cuéntanos qué falló. Puedes adjuntar capturas y dejar el diagnóstico al equipo."
+labels: ["bug", "por revisar"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Este reporte será público.** Usa un título breve y describe un solo problema.
+        Oculta nombres, correos, rutas personales, conversaciones, códigos de vinculación y credenciales.
+        Si el fallo expone datos privados, no publiques los datos ni la captura.
+        El equipo se encarga de identificar la versión.
+  - type: dropdown
+    id: area
+    attributes:
+      label: "¿Dónde ocurrió?"
+      options:
+        - "Instalación o actualización"
+        - "Conexión entre Codex y Gentle Shell"
+        - "Envío de tareas o avisos de respuesta"
+        - "Preguntas, permisos o reanudación"
+        - "Memoria o contexto"
+        - "Velocidad o tiempos de espera"
+        - "Otra parte o no estoy seguro"
+    validations:
+      required: true
+  - type: textarea
+    id: pasos
+    attributes:
+      label: "¿Qué estabas haciendo?"
+      description: "Cuéntanos los pasos que recuerdes, aunque solo haya ocurrido una vez."
+      placeholder: "Abrí Codex, pedí un resumen de prueba y dejé la ventana abierta."
+    validations:
+      required: true
+  - type: textarea
+    id: resultado
+    attributes:
+      label: "¿Qué ocurrió y qué esperabas?"
+      placeholder: "Gentlemann terminó, pero después de dos minutos Codex seguía esperando. Esperaba recibir un aviso."
+    validations:
+      required: true
+  - type: textarea
+    id: evidencia
+    attributes:
+      label: "Capturas, imágenes o mensaje de error (opcional)"
+      description: "Arrastra o pega la imagen aquí. También puedes usar el botón de adjuntar. Recorta los datos privados antes de subirla."
+  - type: input
+    id: contexto
+    attributes:
+      label: "Otros detalles (opcional)"
+      description: "Si lo recuerdas, indica en qué equipo o entorno pasó, cuánto esperaste o si se repitió."
+      placeholder: "Windows con Ubuntu en WSL, dos veces esta tarde."

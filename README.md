@@ -2,6 +2,12 @@
 
 Development repository for the integration between Codex and Gentle Shell. The Python distribution is named `mcp-dot-feedback`. This project is in preview. No stable 1.0 release is available.
 
+## Pruebas en español
+
+[Guía de instalación y primera prueba](docs/pruebas.md) · [Reportar un problema con capturas](https://github.com/osmelpv/mcp-dot-integration/issues/new?template=fallo.yml)
+
+Puedes reportar fallos con tu cuenta de GitHub. El equipo se encarga del versionado. Los reportes son públicos.
+
 ## Release process
 
 - Test in an isolated Linux or WSL installation with a dedicated profile, queue, and project.
