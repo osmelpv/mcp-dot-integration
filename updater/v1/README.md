@@ -62,3 +62,9 @@ Use this revision's updater/v1/update.py for the exact RC4 installation. Run che
 This prerelease handles verified Gentle Shell 5.4.0 and 5.6.1 bundles with Pi 1.6.0 on Linux x64. Fresh routed work can wake an idle supervisor immediately. The pairing extension observes pending confirmations through the native session feed and retains the Herdr signal. These notifications never approve an action. Existing tabs keep their loaded extensions. Use a fresh authorized session for new behavior after settling any outstanding work.
 
 Use this revision's updater/v1/update.py for an exact RC5 installation. Run check --force --rc6 followed by apply --rc6 --idle --confirm 1.0.0 --sha256 DIGEST --project PROJECT on the original operator with a verified feed. Roll back with rollback --from-rc6 --idle --confirm 1.0.0 --project PROJECT. The CLI remains 1.0.0. Verify revision 6 in candidate.json. Use only in an isolated test installation. Live delivery and recovery are still being evaluated.
+
+## Candidate 7
+
+The readiness check requires exactly one standalone receipt line on screen. An inline mention in the TUI no longer hides a valid final reply. Native session, request, target, timing and duplicate checks remain mandatory. A live dialog can shorten the supervisor wait without granting any permissions.
+
+For a settled, linked RC6 installation use the matching updater from this branch. Use check --force --rc7 and apply --rc7 --idle --confirm 1.0.0 --sha256 DIGEST --project PROJECT with a verified feed in the original operator. Roll back with rollback --from-rc7 --idle --confirm 1.0.0 --project PROJECT. Verify revision 7 in candidate.json. Never replay a pending delivery. This is a prerelease.
