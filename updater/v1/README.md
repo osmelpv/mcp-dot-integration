@@ -56,3 +56,9 @@ Run project_link.py prepare --project PROJECT from the active package before del
 The live terminal check now operates on an in-memory read-only snapshot. It releases the SQLite reader before inspecting the terminal and rejects changes to jobs, receipts or database identity during observation. Routine supervisor counters can advance.
 
 Use this revision's updater/v1/update.py for the exact RC4 installation. Run check --force --rc5 and apply --rc5 --idle --confirm 1.0.0 --sha256 DIGEST --project PROJECT. Use rollback --from-rc5 --idle --confirm 1.0.0 --project PROJECT to return to RC4. The CLI stays at 1.0.0. See candidate.json for the revision. Earlier same-version candidates require the matching intermediate helpers from their own tags.
+
+## Candidate 6
+
+This prerelease handles verified Gentle Shell 5.4.0 and 5.6.1 bundles with Pi 1.6.0 on Linux x64. Fresh routed work can wake an idle supervisor immediately. The pairing extension observes pending confirmations through the native session feed and retains the Herdr signal. These notifications never approve an action. Existing tabs keep their loaded extensions. Use a fresh authorized session for new behavior after settling any outstanding work.
+
+Use this revision's updater/v1/update.py for an exact RC5 installation. Run check --force --rc6 followed by apply --rc6 --idle --confirm 1.0.0 --sha256 DIGEST --project PROJECT on the original operator with a verified feed. Roll back with rollback --from-rc6 --idle --confirm 1.0.0 --project PROJECT. The CLI remains 1.0.0. Verify revision 6 in candidate.json. Use only in an isolated test installation. Live delivery and recovery are still being evaluated.

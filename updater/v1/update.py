@@ -203,6 +203,16 @@ def rc5(folder):
     return marker.is_file() and not marker.is_symlink() and read(marker.read_bytes())==dict(
         version="1.0.0",revision=5,previous_manifest=RC4)
 
+RC5="2cbaa1e428263ed002186208b3bebe6a8f9994d160b8787b5239f7b69422dd53"
+def prior5(folder):
+    manifest=folder/PRODUCT/"SHA256SUMS"
+    return rc5(folder) and manifest.is_file() and not manifest.is_symlink() and hashlib.sha256(manifest.read_bytes()).hexdigest()==RC5
+
+def rc6(folder):
+    marker=folder/PRODUCT/"candidate.json"
+    return marker.is_file() and not marker.is_symlink() and read(marker.read_bytes())==dict(
+        version="1.0.0",revision=6,previous_manifest=RC5)
+
 def run(root, args):
     cfg=root/"settings.json"
     current=root/"current"
@@ -286,9 +296,9 @@ def run(root, args):
         previous=read((current/"previous.json").read_bytes())
         require(args.confirm==previous["version"] and
                 (version(args.confirm, local=True)<version(installed, local=True) or
-                 (args.confirm==installed=="1.0.0" and getattr(args,"from_rc5",False)
-                  and rc5(current) and Path(previous["folder"]).name==previous["folder"]
-                  and prior4(root/previous["folder"]))),
+                 (args.confirm==installed=="1.0.0" and getattr(args,"from_rc6",False)
+                  and rc6(current) and Path(previous["folder"]).name==previous["folder"]
+                  and prior5(root/previous["folder"]))),
                 "confirm previous version")
         (root/"offer.json").unlink(missing_ok=True)
         select(root,root/previous["folder"],args.confirm,rollback=True,project=getattr(args,"project",None))
@@ -296,9 +306,9 @@ def run(root, args):
     feed=settings["feed"]
     data=release(feed,stable=stable)
     target=data["version"]
-    revision=getattr(args,"rc5",False)
+    revision=getattr(args,"rc6",False)
     if revision:
-        require(stable and installed==target=="1.0.0" and prior4(current),"RC4 installation required")
+        require(stable and installed==target=="1.0.0" and prior5(current),"RC5 installation required")
     if not revision and version(target,stable=stable)<=version(installed, local=True):
         require(args.action=="check","not eligible")
         return dict(status="current",installed=installed,scope="cli",
@@ -309,7 +319,7 @@ def run(root, args):
     offer=root/"offer.json"
     expected=dict(installed=installed, release=data, feed=feed)
     if revision:
-        expected["revision"]=5
+        expected["revision"]=6
     if args.action=="check":
         if decision.exists() and not args.force:
             saved=read(decision.read_bytes())
@@ -327,7 +337,7 @@ def run(root, args):
     candidate=stage(root,feed,data,stable=stable)
     require(release(feed,stable=stable)==data and probe(current/"venv")==installed,"release changed; ask again")
     if revision:
-        require(prior4(current) and rc5(candidate),"candidate lineage mismatch")
+        require(prior5(current) and rc6(candidate),"candidate lineage mismatch")
     linked=select(root,candidate,target,project=getattr(args,"project",None))
     if linked:
         return dict(status="updated",installed=target,previous=installed,active=str(current),
@@ -347,14 +357,14 @@ def main():
     init.add_argument("--stable",action="store_true")
     init.add_argument("--preview",action="store_true")
     check=actions.add_parser("check")
-    check.add_argument("--rc5",action="store_true")
+    check.add_argument("--rc6",action="store_true")
     check.add_argument("--force",action="store_true")
     for name in ("later","skip","apply","rollback","switch-stable"):
         sub=actions.add_parser(name)
         if name=="rollback":
-            sub.add_argument("--from-rc5",action="store_true")
+            sub.add_argument("--from-rc6",action="store_true")
         elif name!="switch-stable":
-            sub.add_argument("--rc5",action="store_true")
+            sub.add_argument("--rc6",action="store_true")
         sub.add_argument("--confirm",required=True)
         if name!="rollback":
             sub.add_argument("--sha256",required=True)
