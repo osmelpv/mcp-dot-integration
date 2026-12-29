@@ -32,8 +32,8 @@ Si tu Codex te ayuda, pídele un borrador y revísalo antes de enviarlo. Usa un 
 
 El equipo mantiene esta selección. Quien prueba no tiene que elegir ramas, versiones ni etiquetas.
 
-- [Paquete de ensayo aprobado](https://github.com/osmelpv/mcp-dot-integration/releases/download/v1.0.0-rc.6/mcp-dot-feedback-1.0.0.tar.gz) · [Ficha de la candidata](https://github.com/osmelpv/mcp-dot-integration/releases/tag/v1.0.0-rc.6)
-- SHA-256 esperado del archivo comprimido `f36b0cff49c8f86590421bd2b704918f2e7eb16c34d6e1714e8e37e193764513`. Si difiere, detener la instalación.
+- [Paquete de ensayo aprobado](https://github.com/osmelpv/mcp-dot-integration/releases/download/v1.0.0-rc.7/mcp-dot-feedback-1.0.0.tar.gz) · [Ficha de la candidata](https://github.com/osmelpv/mcp-dot-integration/releases/tag/v1.0.0-rc.7)
+- SHA-256 esperado del archivo comprimido `3b314fe6d0b0353c13fa49857936783d5dec56cd497a6cd9bf90d21d2be7564f`. Si difiere, detener la instalación.
 - Comprobar Python 3.12 o posterior con venv y pip, SQLite 3.35 o posterior, GNU coreutils, OpenSSL y compatibilidad de Node y Pi. El paquete usa las interfaces de Pi 1.6.0. La candidata verifica los paquetes de Gentle Shell 5.4.0 y 5.6.1. Si no reconoce la instalación, registrar la incompatibilidad sin cambiar perfiles, permisos ni modelos.
 - En una carpeta privada nueva del sistema de archivos Linux, verificar el archivo, extraerlo y comprobar `sha256sum --quiet -c SHA256SUMS` desde la raíz extraída. Leer `guides/linux-preflight.md`, `SKILL-INSTALL.md` y `guides/first-session.md` antes de instalar. Seguir `guides/dispatch.md` para el envío y `guides/project-link.md` solo si se solicita conservar el vínculo. Si faltan requisitos o el entorno ya está registrado, parar y explicar el motivo.
 - Al revisar un reporte, identificar la compilación mediante la evidencia disponible. Si hay dudas, marcarla como desconocida. Clasificar por área, reproducir con datos sintéticos y documentar la corrección y el resultado de la nueva prueba.
